@@ -48,3 +48,9 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Large data files 
+checkpoint
+encoder.json
+hparams.json
+model.ckpt.*
+vocab.bpe

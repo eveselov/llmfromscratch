@@ -54,3 +54,6 @@ encoder.json
 hparams.json
 model.ckpt.*
 vocab.bpe
+
+model.pth
+model_and_optimizer.pth

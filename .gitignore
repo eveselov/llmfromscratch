@@ -49,11 +49,8 @@ Thumbs.db
 *.wmv
 
 # Large data files 
-checkpoint
-encoder.json
-hparams.json
-model.ckpt.*
-vocab.bpe
-
 model.pth
 model_and_optimizer.pth
+llm/gpt2/*
+llm/sms_spam_collection/*
+sms_spam_collection.zip

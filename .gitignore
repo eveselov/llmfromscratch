@@ -57,3 +57,6 @@ sms_spam_collection.zip
 train.csv
 validation.csv
 test.csv
+review_classifier.pth
+accuracy-plot.pdf
+loss-plot.pdf

@@ -61,5 +61,5 @@ review_classifier.pth
 accuracy-plot.pdf
 loss-plot.pdf
 instruction-data.json
-instruction_model.pth
+gpt2-medium355M-sft.pth
 

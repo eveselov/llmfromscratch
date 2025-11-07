@@ -51,6 +51,9 @@ Thumbs.db
 # Large data files 
 model.pth
 model_and_optimizer.pth
+model256.pth
+model256_and_optimizer.pth
+
 llm/gpt2/*
 llm/sms_spam_collection/*
 sms_spam_collection.zip

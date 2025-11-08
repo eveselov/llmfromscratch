@@ -54,6 +54,10 @@ model_and_optimizer.pth
 model256.pth
 model256_and_optimizer.pth
 
+experiments/gpt2/*
+experiments/the-verdict.txt
+experiments/gpt_download.py
+
 llm/gpt2/*
 llm/sms_spam_collection/*
 sms_spam_collection.zip

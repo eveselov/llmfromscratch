@@ -29,6 +29,17 @@ pip install matplotlib seaborn
 
     Since I am working with Jupyter or want to visualize embeddings, I might also want these.
 
+pip install ptvsd
+
+    This is needed to allow debugging of Streamlit app.
+    ```
+    import ptvsd
+    ptvsd.enable_attach(address=('localhost', 5678), redirect_output=True)
+    print("Waiting for debugger attach")
+    ptvsd.wait_for_attach()
+    ```
+
+
 ### How to Run the project
 
 Run in the browser: 

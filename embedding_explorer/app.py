@@ -36,6 +36,14 @@ import streamlit as st
 # - Theme switching: Add a sidebar toggle for light/dark mode or projection method.
 
 from panels import layer_trajectory, semantic_drift, hybrid_comparison, clustering, placeholder
+from panels import contextual_drift
+
+import debugpy
+if "debugger_attached" not in st.session_state:
+    debugpy.listen(("localhost", 5678))
+    print("Waiting for debugger attach...")
+    debugpy.wait_for_client()
+    st.session_state.debugger_attached = True
 
 st.set_page_config(page_title="Embedding Explorer", layout="wide")
 st.title("🧠 Embedding Explorer Dashboard")
@@ -44,6 +52,7 @@ st.title("🧠 Embedding Explorer Dashboard")
 st.sidebar.header("🔍 Exploration Themes")
 panel = st.sidebar.radio("Choose a topic:", [
     "Layer Trajectory",
+    "Contextual Drift",
     "Semantic Drift",
     "Hybrid Comparison",
     "Clustering",
@@ -59,5 +68,7 @@ elif panel == "Hybrid Comparison":
     hybrid_comparison.render()
 elif panel == "Clustering":
     clustering.render()
+elif panel == "Contextual Drift":
+    contextual_drift.render()
 else:
     placeholder.render()

@@ -14,7 +14,9 @@ import streamlit as st
 import torch
 from transformers import GPT2Tokenizer, GPT2Model
 from sklearn.decomposition import PCA
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
+
+from core.plot_embeddings import plot_embedding_trajectories
 
 def render():
     st.subheader("📈 Layer Trajectory Explorer")
@@ -37,18 +39,21 @@ def render():
             outputs = model(**inputs)
         hidden_states = outputs.hidden_states  # list of [batch, seq_len, hidden_dim]
 
-        # Get token embeddings across layers
+        token_id = inputs['input_ids'][0][token_index : token_index+1]
+        token_str = tokenizer.convert_ids_to_tokens(token_id)
+
+        # Get token embeddings across layers (from batch 0)
         token_embeddings = [layer[0][token_index].numpy() for layer in hidden_states]
 
-        # Reduce to 2D with PCA
+        # Reduce to 2D with PCA (Principle Component Analysis)
         pca = PCA(n_components=2)
         reduced = pca.fit_transform(token_embeddings)
-
-        # Plot trajectory
-        fig, ax = plt.subplots(figsize=(8, 6))
-        ax.plot(reduced[:, 0], reduced[:, 1], marker='o')
-        for i, (x, y) in enumerate(reduced):
-            ax.text(x + 0.01, y + 0.01, f"Layer {i}", fontsize=9)
-        ax.set_title(f"Trajectory of token '{tokenizer.convert_ids_to_tokens(inputs['input_ids'][0][token_index])}'")
-        ax.grid(True)
+       
+        group = {
+            "label": f"Token {token_str} Trajectory",
+            "trajectories": [
+                {"points": reduced, "label": token_str},
+            ]
+        }
+        fig = plot_embedding_trajectories([group], title="Layer-wise Embedding Drift")
         st.pyplot(fig)

@@ -38,7 +38,9 @@ pip install ptvsd
     print("Waiting for debugger attach")
     ptvsd.wait_for_attach()
     ```
+pip install gensim
 
+    This is needed for Hyprid_comparison panel
 
 ### How to Run the project
 

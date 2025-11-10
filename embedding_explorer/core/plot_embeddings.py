@@ -6,16 +6,42 @@
 
 import matplotlib.pyplot as plt
 import itertools
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
+import umap
+import numpy as np
+
+def normalize_points(points, scale=1.0):
+    """Center and scale points to fit within a unit box."""
+    mean = np.mean(points, axis=0)
+    centered = points - mean
+    max_range = np.max(np.abs(centered))
+    if max_range == 0:
+        return centered  # avoid division by zero
+    return centered / max_range * scale
+
+def reduce_embeddings(embeddings, method="pca"):
+    if method == "pca":
+        return PCA(n_components=2).fit_transform(embeddings)
+    elif method == "tsne":
+        return TSNE(n_components=2).fit_transform(embeddings)
+    elif method == "umap":
+        return umap.UMAP(n_components=2).fit_transform(embeddings)
+    else:
+        # Default to
+        return PCA(n_components=2).fit_transform(embeddings)
 
 def plot_embedding_trajectories(
     trajectory_groups,
     title="Embedding Trajectories",
-    figsize=(10, 8),
+    figsize=(8, 6),
     dpi=100,
     padding=0.05,
     show_labels=True,
     legend=True,
-    grid=True
+    grid=True,
+    normalize=True,
+    scale=1.0
 ):
     """
     Plot multiple groups of embedding trajectories.
@@ -39,9 +65,12 @@ def plot_embedding_trajectories(
     - show_labels: Whether to annotate trajectory points
     - legend: Whether to show legend
     - grid: Whether to show grid
+    - normalize: Whether to apply normalization for embeddings
+    - scale: Controls zoom (works with normalization only)
     """
 
-    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi) # DPI control keeps memory usage predictable.
+
     color_cycle = itertools.cycle(plt.rcParams['axes.prop_cycle'].by_key()['color'])
 
     all_x, all_y = [], []
@@ -49,24 +78,32 @@ def plot_embedding_trajectories(
     for group in trajectory_groups:
         for traj in group["trajectories"]:
             points = traj["points"]
+            if normalize:
+                normed = normalize_points(points, scale=scale)
+            else:
+                normed = points
             label = traj.get("label", "")
             color = traj.get("color", next(color_cycle))
             style = traj.get("style", "-")
 
-            x, y = points[:, 0], points[:, 1]
+            x, y = normed[:, 0], normed[:, 1]
             all_x.extend(x)
             all_y.extend(y)
 
             ax.plot(x, y, style, label=f"{group['label']} | {label}", color=color)
             if show_labels:
-                for i, (px, py) in enumerate(points):
+                for i, (px, py) in enumerate(normed):
                     ax.text(px + padding, py + padding, f"{i}", fontsize=8, color=color)
 
     # Axis limits with padding
+    # Padding ensures the plot has breathing room even if all points are nearly identical.
+    # Explicit limits prevent Matplotlib from trying to auto-scale a near-zero range, 
+    # which can cause rendering instability.
     x_min, x_max = min(all_x), max(all_x)
     y_min, y_max = min(all_y), max(all_y)
     x_pad = (x_max - x_min) * padding or 1e-4
     y_pad = (y_max - y_min) * padding or 1e-4
+
     ax.set_xlim(x_min - x_pad, x_max + x_pad)
     ax.set_ylim(y_min - y_pad, y_max + y_pad)
 

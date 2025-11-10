@@ -13,47 +13,57 @@
 import streamlit as st
 import torch
 from transformers import GPT2Tokenizer, GPT2Model
-from sklearn.decomposition import PCA
-# import matplotlib.pyplot as plt
-
-from core.plot_embeddings import plot_embedding_trajectories
+import numpy as np
+from core.plot_embeddings import plot_embedding_trajectories, reduce_embeddings
 
 def render():
     st.subheader("📈 Layer Trajectory Explorer")
-    st.write("Visualize how a token's embedding changes across GPT-2 layers.")
+    st.write("Visualize how multiple tokens evolve across GPT-2 layers.")
 
-    # Input text and token selection
+    # Input text
     text = st.text_input("Enter text", "The quick brown fox jumps over the lazy dog")
-    token_index = st.slider("Select token index", min_value=0, max_value=len(text.split()) - 1, value=3)
-    visualize = st.button("Visualize trajectory")
 
-    if visualize:
-        # Load model and tokenizer
-        tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
+    # Tokenizer preview
+    tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
+    token_ids = tokenizer(text)["input_ids"]
+    tokens = tokenizer.convert_ids_to_tokens(token_ids)
+    token_labels = [f"{i}: {tok}" for i, tok in enumerate(tokens)]
+
+    # Token selection
+    selected_labels = st.multiselect("Select token positions", options=token_labels, default=[f"3: {tokens[3]}"])
+    selected_positions = [int(label.split(":")[0]) for label in selected_labels]
+
+    # Projection method
+    method = st.selectbox("Projection method", ["pca", "tsne", "umap"])
+
+    visualize = st.button("Visualize trajectories")
+
+    if visualize and selected_positions:
         model = GPT2Model.from_pretrained("gpt2", output_hidden_states=True)
         model.eval()
 
-        # Tokenize and run model
         inputs = tokenizer(text, return_tensors="pt")
         with torch.no_grad():
             outputs = model(**inputs)
         hidden_states = outputs.hidden_states  # list of [batch, seq_len, hidden_dim]
 
-        token_id = inputs['input_ids'][0][token_index : token_index+1]
-        token_str = tokenizer.convert_ids_to_tokens(token_id)
+        # Prepare trajectories for selected token positions
+        trajectories = []
+        for pos in selected_positions:
+            token_label = tokens[pos]
+            embeddings = [layer[0][pos].numpy() for layer in hidden_states]
+            reduced = reduce_embeddings(np.array(embeddings), method=method)
+            trajectories.append({
+                "points": reduced,
+                "label": f"{token_label} @ {pos}"
+            })
 
-        # Get token embeddings across layers (from batch 0)
-        token_embeddings = [layer[0][token_index].numpy() for layer in hidden_states]
-
-        # Reduce to 2D with PCA (Principle Component Analysis)
-        pca = PCA(n_components=2)
-        reduced = pca.fit_transform(token_embeddings)
-       
-        group = {
-            "label": f"Token {token_str} Trajectory",
-            "trajectories": [
-                {"points": reduced, "label": token_str},
-            ]
-        }
-        fig = plot_embedding_trajectories([group], title="Layer-wise Embedding Drift")
+        # Plot
+        fig = plot_embedding_trajectories(
+            trajectory_groups=[{
+                "label": "Layer Trajectory",
+                "trajectories": trajectories
+            }],
+            title=f"Layer-wise Embedding Trajectories ({method.upper()})"
+        )
         st.pyplot(fig)

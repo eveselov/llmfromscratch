@@ -20,6 +20,30 @@ def normalize_points(points, scale=1.0):
         return centered  # avoid division by zero
     return centered / max_range * scale
 
+def normalize_all_points(trajectory_groups, scale=1.0):
+    """Normalize all points across all trajectories together."""
+    all_points = np.concatenate([
+        traj["points"] for group in trajectory_groups for traj in group["trajectories"]
+    ])
+    mean = np.mean(all_points, axis=0)
+    centered = all_points - mean
+    max_range = np.max(np.abs(centered))
+    if max_range == 0:
+        return trajectory_groups  # avoid division by zero
+
+    # Apply normalization to each trajectory
+    normed_groups = []
+    idx = 0
+    for group in trajectory_groups:
+        normed_trajs = []
+        for traj in group["trajectories"]:
+            n = len(traj["points"])
+            normed = centered[idx:idx+n] / max_range * scale
+            normed_trajs.append({**traj, "points": normed})
+            idx += n
+        normed_groups.append({**group, "trajectories": normed_trajs})
+    return normed_groups
+
 def reduce_embeddings(embeddings, method="pca"):
     if method == "pca":
         return PCA(n_components=2).fit_transform(embeddings)
@@ -75,24 +99,23 @@ def plot_embedding_trajectories(
 
     all_x, all_y = [], []
 
+    if normalize:
+        trajectory_groups = normalize_all_points(trajectory_groups, scale=scale)
+
     for group in trajectory_groups:
         for traj in group["trajectories"]:
             points = traj["points"]
-            if normalize:
-                normed = normalize_points(points, scale=scale)
-            else:
-                normed = points
             label = traj.get("label", "")
             color = traj.get("color", next(color_cycle))
             style = traj.get("style", "-")
 
-            x, y = normed[:, 0], normed[:, 1]
+            x, y = points[:, 0], points[:, 1]
             all_x.extend(x)
             all_y.extend(y)
 
             ax.plot(x, y, style, label=f"{group['label']} | {label}", color=color)
             if show_labels:
-                for i, (px, py) in enumerate(normed):
+                for i, (px, py) in enumerate(points):
                     ax.text(px + padding, py + padding, f"{i}", fontsize=8, color=color)
 
     # Axis limits with padding

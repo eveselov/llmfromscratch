@@ -42,6 +42,10 @@ pip install gensim
 
     This is needed for Hyprid_comparison panel
 
+pip install streamlit torch numpy plotly gensim scikit-learn
+    
+    These used in Claude implementation of Arithmetic panel
+
 ### How to Run the project
 
 Run in the browser: 

@@ -10,7 +10,8 @@ import streamlit as st
 import torch
 from transformers import GPT2Tokenizer, GPT2Model
 import numpy as np
-from core.plot_embeddings import plot_embedding_trajectories, reduce_embeddings
+from core.plot_embeddings import plot_embedding_trajectories
+from core.projector import reduce_dims
 
 def render():
     st.subheader("🌀 Contextual Drift Explorer")
@@ -55,7 +56,7 @@ def render():
                 hidden_states = outputs.hidden_states[-1]  # last layer
                 embeddings.append(hidden_states[0][pos].numpy())
 
-            reduced = reduce_embeddings(np.array(embeddings), method=method)
+            reduced = reduce_dims(np.array(embeddings), method=method)
             trajectories.append({
                 "points": reduced,
                 "label": f"{tracked_token_str} @ {pos}"

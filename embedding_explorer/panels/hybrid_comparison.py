@@ -5,7 +5,8 @@ import streamlit as st
 import numpy as np
 from transformers import GPT2Tokenizer, GPT2Model
 from gensim.models import KeyedVectors
-from core.plot_embeddings import plot_embedding_trajectories, reduce_embeddings
+from core.plot_embeddings import plot_embedding_trajectories
+from core.projector import reduce_dims
 
 def render():
     st.subheader("🔗 Hybrid Embedding Comparison")
@@ -38,8 +39,8 @@ def render():
                 outputs = model(**inputs)
             contextual_embeds.append(outputs.last_hidden_state[0][0].numpy())
 
-        reduced_static = reduce_embeddings(np.array(static_embeds), method=method)
-        reduced_contextual = reduce_embeddings(np.array(contextual_embeds), method=method)
+        reduced_static = reduce_dims(np.array(static_embeds), method=method)
+        reduced_contextual = reduce_dims(np.array(contextual_embeds), method=method)
 
         trajectories = []
         for i, token in enumerate(tokens):

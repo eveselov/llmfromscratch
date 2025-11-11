@@ -44,17 +44,6 @@ def normalize_all_points(trajectory_groups, scale=1.0):
         normed_groups.append({**group, "trajectories": normed_trajs})
     return normed_groups
 
-def reduce_embeddings(embeddings, method="pca"):
-    if method == "pca":
-        return PCA(n_components=2).fit_transform(embeddings)
-    elif method == "tsne":
-        return TSNE(n_components=2).fit_transform(embeddings)
-    elif method == "umap":
-        return umap.UMAP(n_components=2).fit_transform(embeddings)
-    else:
-        # Default to
-        return PCA(n_components=2).fit_transform(embeddings)
-
 def plot_embedding_trajectories(
     trajectory_groups,
     title="Embedding Trajectories",

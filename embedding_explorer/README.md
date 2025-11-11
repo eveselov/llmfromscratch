@@ -42,7 +42,7 @@ pip install gensim
 
     This is needed for Hyprid_comparison panel
 
-pip install streamlit torch numpy plotly gensim scikit-learn
+pip install streamlit torch numpy plotly gensim scikit-learn sentence-transformers
     
     These used in Claude implementation of Arithmetic panel
 

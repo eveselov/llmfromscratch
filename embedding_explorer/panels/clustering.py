@@ -3,7 +3,8 @@ import torch
 from transformers import GPT2Tokenizer, GPT2Model
 import numpy as np
 from sklearn.cluster import KMeans
-from core.plot_embeddings import plot_embedding_trajectories, reduce_embeddings
+from core.plot_embeddings import plot_embedding_trajectories
+from core.projector import reduce_dims
 
 def render():
     st.subheader("🧬 Token Clustering Explorer")
@@ -26,7 +27,7 @@ def render():
         hidden_states = outputs.hidden_states[-1][0]  # [seq_len, hidden_dim]
 
         embeddings = hidden_states.numpy()
-        reduced = reduce_embeddings(embeddings, method=method)
+        reduced = reduce_dims(embeddings, method=method)
         kmeans = KMeans(n_clusters=num_clusters, n_init=10).fit(reduced)
         labels = kmeans.labels_
 

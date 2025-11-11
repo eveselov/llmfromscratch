@@ -22,14 +22,20 @@ import numpy as np
 import plotly.graph_objects as go
 from typing import List, Tuple
 import gensim.downloader as api
+from core.projector import interpret_pca_components
 
 # Cache the word vectors to avoid reloading
 @st.cache_resource
 def load_word_vectors():
     """Load pre-trained word vectors (using Word2Vec for demo)"""
     st.info("Loading word embeddings... (this may take a moment on first run)")
-    # Using a smaller model for faster loading. Options: 'glove-wiki-gigaword-50', 'word2vec-google-news-300'
+    # Using a smaller model for faster loading. 
+    # Options: 'glove-wiki-gigaword-50', 'word2vec-google-news-300'
     model = api.load('glove-wiki-gigaword-100')
+
+    print("Model loaded and cached. Local location for model caching:", api.BASE_DIR)
+    print("Vocabulary size:", len(model.index_to_key))
+    print("Embeddings shape:", model.vectors.shape)
     return model
 
 def find_nearest_words(vector: np.ndarray, model, top_k: int = 5, exclude: List[str] = None) -> List[Tuple[str, float]]:
@@ -44,21 +50,44 @@ def find_nearest_words(vector: np.ndarray, model, top_k: int = 5, exclude: List[
     results = [(word, float(sim)) for word, sim in similar if word.lower() not in [e.lower() for e in exclude]]
     return results[:top_k]
 
-def plot_vectors_3d(words: List[str], vectors: np.ndarray, result_word: str = None, result_vector: np.ndarray = None):
+def plot_vectors_3d(words: List[str], vectors: np.ndarray, result_word: str = None, result_vector: np.ndarray = None, vocab: List[str] = None, vocab_embeddings: np.ndarray = None):
     """Create 3D visualization of word vectors (using PCA for dimensionality reduction)"""
     from sklearn.decomposition import PCA
     
     # Combine all vectors for PCA
     all_vectors = vectors
     all_words = words
-    
+
+    # Add embedding vector of the result (if present) at the end of all_vectors
     if result_vector is not None:
+        # reshape the vector to a row (1 × N shape). -1 means “infer the correct number of columns.”
+        # So it adds this new row to the bottom of all_vectors
         all_vectors = np.vstack([all_vectors, result_vector.reshape(1, -1)])
+        # Add the correcponding word to the list of words
         all_words = all_words + [result_word if result_word else "RESULT"]
     
     # Reduce to 3D
     pca = PCA(n_components=3)
+    # The parameter of pca.fit_transform() must be a 2D array-like structure 
+    # of shape [n_samples, n_features], representing a collection of vectors.
     vectors_3d = pca.fit_transform(all_vectors)
+
+    # Identify the component dimensions
+    xaxis_title="PC1",
+    yaxis_title="PC2",
+    zaxis_title="PC3",
+    if vocab is not None and vocab_embeddings is not None:
+        # Turns out that this attempt is meaningless:
+        # PCA computed from a small set of 3 vectors does not have any
+        # semantical meaning, it;s just a random 3D space that
+        # can be used for viewing RELATIVE positions between the input words.
+        # The huge size of full vocabulary will be dominating the PCA
+        # which will result in PCA labels not even dependent on input words.
+        component_labels = interpret_pca_components(vocab_embeddings, vocab, n_components=3, top_k=2, verbose=False)
+        print("Component labels:", component_labels)
+        xaxis_title = "PC1: " + ("+".join(component_labels[0]))
+        yaxis_title = "PC2: " + ("+".join(component_labels[1]))
+        zaxis_title = "PC3: " + ("+".join(component_labels[2]))
     
     # Create plot
     fig = go.Figure()
@@ -106,9 +135,9 @@ def plot_vectors_3d(words: List[str], vectors: np.ndarray, result_word: str = No
     fig.update_layout(
         title="Word Vectors in 3D Space (PCA projection)",
         scene=dict(
-            xaxis_title="PC1",
-            yaxis_title="PC2",
-            zaxis_title="PC3",
+            xaxis_title=xaxis_title,
+            yaxis_title=yaxis_title,
+            zaxis_title=zaxis_title,
         ),
         height=500,
         showlegend=True
@@ -241,7 +270,7 @@ def embedding_arithmetic_panel():
             
             # 3D Visualization
             st.markdown("#### 🎨 3D Visualization")
-            fig = plot_vectors_3d(words, vectors, nearest[0][0], result_vector)
+            fig = plot_vectors_3d(words, vectors, nearest[0][0], result_vector, vocab=model.index_to_key, vocab_embeddings=model.vectors)
             st.plotly_chart(fig, use_container_width=True)
             
             # Cosine similarities

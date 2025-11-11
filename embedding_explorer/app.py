@@ -36,7 +36,7 @@ import streamlit as st
 # - Theme switching: Add a sidebar toggle for light/dark mode or projection method.
 
 from panels import layer_trajectory, semantic_drift, hybrid_comparison, clustering, placeholder
-from panels import contextual_drift, arithmetic
+from panels import contextual_drift, arithmetic, phrase_semantics
 
 import debugpy
 if "debugger_attached" not in st.session_state:
@@ -51,18 +51,21 @@ st.title("🧠 Embedding Explorer Dashboard")
 # Sidebar navigation
 st.sidebar.header("🔍 Exploration Themes")
 panel = st.sidebar.radio("Choose a topic:", [
+    "Coming Soon",
     "Arithmetic",
+    "Phrase Semantics",
     "Layer Trajectory",
     "Contextual Drift",
     "Semantic Drift",
     "Hybrid Comparison",
     "Clustering",
-    "Coming Soon"
 ])
 
 # Route to selected panel
 if panel == "Arithmetic":
     arithmetic.render()
+elif panel == "Phrase Semantics":
+    phrase_semantics.render()
 elif panel == "Layer Trajectory":
     layer_trajectory.render()
 elif panel == "Semantic Drift":

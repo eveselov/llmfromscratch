@@ -42,6 +42,11 @@ pip install gensim
 
     This is needed for Hyprid_comparison panel
 
+pip install tf-keras
+
+    This is needed for arithmetic2 and phrase_semantics -  to avoid:
+    ValueError: Your currently installed version of Keras is Keras 3, but this is not yet supported in Transformers. Please install the backwards-compatible tf-keras package with `pip install tf-keras`.
+
 pip install streamlit torch numpy plotly gensim scikit-learn sentence-transformers
     
     These used in Claude implementation of Arithmetic panel

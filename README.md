@@ -1,29 +1,17 @@
-# README #
+# Large Language Model Explained
 
-This README would normally document whatever steps are necessary to get your application up and running.
+**Source:** This notebook created based on materials in
+"Build A Large Language Model" by Sebastian Rashka (Manning 2025).
+Code fragments are copied manually almost as is from the book.
+Explanatory text fragments were added with the help of 
+Copilot, Claude, Grok.
 
-### What is this repository for? ###
+## Overall Plan
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
-
-### How do I get set up? ###
-
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
-
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+1. Introduction to Python, PyTorch, Neural Networks
+2. Working with Text Data, Embeddings
+3. Self Attention Mechanism
+4. GPT Blocks
+5. Pretraining with Unlabeled Data
+6. Fine-Tuning for Classification
+7. Fine-Tuning for Instructions
